@@ -68,3 +68,13 @@ class LRUCache:
         """Returns the current number of items in the cache."""
         with self.lock:
             return len(self.cache)
+
+    def __repr__(self):
+        """Returns a string representation of the cache showing items from LRU to MRU."""
+        with self.lock:
+            items = []
+            curr = self.head.next
+            while curr != self.tail:
+                items.append(f"{curr.key}: {curr.value}")
+                curr = curr.next
+            return f"LRUCache(capacity={self.capacity}, items=[{', '.join(items)}])"
