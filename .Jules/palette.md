@@ -1,3 +1,3 @@
-## 2025-05-15 - CLI User Experience Enhancements
-**Learning:** CLI tools can be made significantly more pleasant and professional by using ANSI colors for status differentiation (e.g., successes vs. misses) and handling `SIGPIPE` to prevent stack traces when piped. Additionally, ensuring these features are cross-platform and TTY-aware is crucial for robust DX.
-**Action:** Always guard `SIGPIPE` with `sys.platform != 'win32'` and check `sys.stdout.isatty()` before applying ANSI escape codes.
+## 2025-05-15 - Micro-UX via state visualization
+**Learning:** Adding a meaningful __repr__ to core data structures significantly improves the debugging experience (DX) and allows for more readable simulation summaries.
+**Action:** Always provide a clear __repr__ for complex internal states.
