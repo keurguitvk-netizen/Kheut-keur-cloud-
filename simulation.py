@@ -1,6 +1,4 @@
-import threading
-import random
-import time
+import threading, random, time, sys
 from lru_cache import LRUCache
 
 def worker(cache, thread_id, num_ops):
@@ -8,18 +6,19 @@ def worker(cache, thread_id, num_ops):
         key = random.randint(1, 20)
         val = random.randint(1, 100)
 
-        # Randomly choose between put and get
         if random.random() < 0.7:
             cache.put(key, val)
-            print(f"Thread {thread_id}: put({key}, {val})")
+            print(f"\033[34mThread {thread_id}: put({key}, {val})\033[0m" if sys.stdout.isatty() else f"Thread {thread_id}: put({key}, {val})")
         else:
             res = cache.get(key)
-            print(f"Thread {thread_id}: get({key}) -> {res}")
+            color = "32" if res != -1 else "33"
+            print(f"\033[{color}mThread {thread_id}: get({key}) -> {res}\033[0m" if sys.stdout.isatty() else f"Thread {thread_id}: get({key}) -> {res}")
 
         # Briefly sleep to simulate work and increase chance of context switching
         time.sleep(0.001)
 
 def run_simulation():
+    start_time = time.time()
     capacity = 10
     cache = LRUCache(capacity)
     num_threads = 5
@@ -34,7 +33,8 @@ def run_simulation():
     for t in threads:
         t.join()
 
-    print("\nSimulation complete.")
+    duration = time.time() - start_time
+    print(f"\nSimulation complete. Duration: {duration:.2f}s")
     print(f"Final cache size: {len(cache)}")
     assert len(cache) <= capacity, f"Cache size {len(cache)} exceeds capacity {capacity}!"
 
