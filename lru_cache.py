@@ -7,18 +7,31 @@ class Node:
         self.prev = None
         self.next = None
 
+    def __repr__(self):
+        return f"Node({self.key}: {self.value})"
+
+
 class LRUCache:
     def __init__(self, capacity: int):
         if capacity <= 0:
             raise ValueError("Capacity must be positive")
         self.capacity = capacity
         self.cache = {}  # key -> Node
-        # Dummy nodes to simplify add/remove logic
-        self.head = Node(0, 0)
-        self.tail = Node(0, 0)
+        # Use unique sentinel objects for dummy nodes
+        self.head = Node(object(), object())
+        self.tail = Node(object(), object())
         self.head.next = self.tail
         self.tail.prev = self.head
         self.lock = threading.Lock()
+
+    def __repr__(self):
+        with self.lock:
+            items = []
+            curr = self.head.next
+            while curr != self.tail:
+                items.append(f"{curr.key}:{curr.value}")
+                curr = curr.next
+            return f"LRUCache(capacity={self.capacity}, items=[{', '.join(items)}])"
 
     def _remove(self, node: Node):
         """Removes a node from the doubly linked list."""
