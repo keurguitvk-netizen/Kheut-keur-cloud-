@@ -1,0 +1,4 @@
+## 2026-05-24 - NaN Capacity Denial of Service Bypass
+**Vulnerability:** The `LRUCache` initialization used a simple `capacity <= 0` check. In Python, `float('nan') <= 0` evaluates to `False`, allowing the cache to be initialized with a `NaN` capacity. This caused the eviction logic (`len(self.cache) > self.capacity`) to always fail (since any comparison with `NaN` is `False`), leading to unbounded memory growth and potential Denial of Service.
+**Learning:** Standard numeric comparisons in Python can be bypassed by `NaN`. Relying solely on `>` or `<=` is insufficient for security-critical input validation when the input can be a float.
+**Prevention:** Always use `isinstance(var, int)` to ensure the input is an integer when a positive integer is expected. This prevents `NaN`, `Infinity`, and other non-integer types from bypassing security checks.
