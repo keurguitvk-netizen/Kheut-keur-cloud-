@@ -1,9 +1,35 @@
 import threading
 import random
 import time
+import sys
 from lru_cache import LRUCache
 
-def worker(cache, thread_id, num_ops):
+class Stats:
+    def __init__(self):
+        self.puts = 0
+        self.hits = 0
+        self.misses = 0
+        self.lock = threading.Lock()
+
+    def record_put(self):
+        with self.lock:
+            self.puts += 1
+
+    def record_get(self, hit):
+        with self.lock:
+            if hit:
+                self.hits += 1
+            else:
+                self.misses += 1
+
+def color_print(message, color_code):
+    """Prints a message with ANSI color codes if stdout is a TTY."""
+    if sys.stdout.isatty():
+        print(f"\033[{color_code}m{message}\033[0m")
+    else:
+        print(message)
+
+def worker(cache, thread_id, num_ops, stats):
     for i in range(num_ops):
         key = random.randint(1, 20)
         val = random.randint(1, 100)
@@ -11,10 +37,14 @@ def worker(cache, thread_id, num_ops):
         # Randomly choose between put and get
         if random.random() < 0.7:
             cache.put(key, val)
-            print(f"Thread {thread_id}: put({key}, {val})")
+            stats.record_put()
+            color_print(f"Thread {thread_id}: put({key}, {val})", 34)
         else:
             res = cache.get(key)
-            print(f"Thread {thread_id}: get({key}) -> {res}")
+            hit = res != -1
+            stats.record_get(hit)
+            color = 32 if hit else 33
+            color_print(f"Thread {thread_id}: get({key}) -> {res}", color)
 
         # Briefly sleep to simulate work and increase chance of context switching
         time.sleep(0.001)
@@ -22,12 +52,13 @@ def worker(cache, thread_id, num_ops):
 def run_simulation():
     capacity = 10
     cache = LRUCache(capacity)
+    stats = Stats()
     num_threads = 5
     ops_per_thread = 100
 
     threads = []
     for i in range(num_threads):
-        t = threading.Thread(target=worker, args=(cache, i, ops_per_thread))
+        t = threading.Thread(target=worker, args=(cache, i, ops_per_thread, stats))
         threads.append(t)
         t.start()
 
@@ -35,6 +66,14 @@ def run_simulation():
         t.join()
 
     print("\nSimulation complete.")
+    total_gets = stats.hits + stats.misses
+    hit_rate = (stats.hits / total_gets * 100) if total_gets > 0 else 0
+
+    print("--- Simulation Summary ---")
+    print(f"Puts: {stats.puts}")
+    print(f"Hits: {stats.hits}")
+    print(f"Misses: {stats.misses}")
+    print(f"Hit Rate: {hit_rate:.2f}%")
     print(f"Final cache size: {len(cache)}")
     assert len(cache) <= capacity, f"Cache size {len(cache)} exceeds capacity {capacity}!"
 
