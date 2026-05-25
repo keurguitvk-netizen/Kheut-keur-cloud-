@@ -1,0 +1,3 @@
+## 2026-05-20 - [CLI Accessibility & Aggregate Statistics]
+**Learning:** In CLI tools, color-coding (e.g., Green for HIT, Yellow for MISS) should always be accompanied by explicit text labels like `(HIT)` or `(MISS)` to ensure accessibility for users with color vision deficiencies. Additionally, providing an aggregate summary at the end of long-running simulations significantly improves the UX by offering immediate, actionable insights without requiring manual calculation.
+**Action:** Always include textual state indicators alongside ANSI colors and implement thread-safe statistics counters for aggregate summaries in simulation tools.
