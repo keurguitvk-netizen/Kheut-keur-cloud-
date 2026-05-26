@@ -1,41 +1,48 @@
-import threading
-import random
-import time
+import threading, random, time, sys, signal
 from lru_cache import LRUCache
 
-def worker(cache, thread_id, num_ops):
-    for i in range(num_ops):
-        key = random.randint(1, 20)
-        val = random.randint(1, 100)
+class Stats:
+    def __init__(self):
+        self.h = self.m = self.p = 0
+        self.l = threading.Lock()
+    def rec(self, k):
+        with self.l:
+            if k == 'p': self.p += 1
+            elif k == 'h': self.h += 1
+            else: self.m += 1
+    def __str__(self):
+        t = self.h + self.m
+        return f"{self.p} Puts, {self.h} Hits, {self.m} Misses (Hit Rate: {(self.h/t*100 if t else 0):.1f}%)"
 
-        # Randomly choose between put and get
+def worker(cache, stats, thread_id, num_ops):
+    for i in range(num_ops):
+        key, val = random.randint(1, 20), random.randint(1, 100)
         if random.random() < 0.7:
             cache.put(key, val)
-            print(f"Thread {thread_id}: put({key}, {val})")
+            stats.rec('p')
+            m = f"Thread {thread_id}: put({key}, {val})"
+            print(f"\033[34m{m}\033[0m" if sys.stdout.isatty() else m)
         else:
             res = cache.get(key)
-            print(f"Thread {thread_id}: get({key}) -> {res}")
+            stats.rec('h' if res != -1 else 'm')
+            lbl, clr = ("(HIT)", "32") if res != -1 else ("(MISS)", "33")
+            m = f"Thread {thread_id}: get({key}) -> {res} {lbl}"
+            print(f"\033[{clr}m{m}\033[0m" if sys.stdout.isatty() else m)
 
         # Briefly sleep to simulate work and increase chance of context switching
         time.sleep(0.001)
 
 def run_simulation():
-    capacity = 10
-    cache = LRUCache(capacity)
-    num_threads = 5
-    ops_per_thread = 100
-
-    threads = []
-    for i in range(num_threads):
-        t = threading.Thread(target=worker, args=(cache, i, ops_per_thread))
-        threads.append(t)
-        t.start()
+    capacity, num_threads, ops_per_thread = 10, 5, 100
+    cache, stats = LRUCache(capacity), Stats()
+    threads = [threading.Thread(target=worker, args=(cache, stats, i, ops_per_thread)) for i in range(num_threads)]
+    for t in threads: t.start()
 
     for t in threads:
         t.join()
 
-    print("\nSimulation complete.")
-    print(f"Final cache size: {len(cache)}")
+    print(f"\nSimulation complete. Final size: {len(cache)}")
+    print(f"Stats: {stats}")
     assert len(cache) <= capacity, f"Cache size {len(cache)} exceeds capacity {capacity}!"
 
     # Verify internal consistency
@@ -60,4 +67,5 @@ def run_simulation():
     print("All checks passed! No corruption detected and eviction logic is working.")
 
 if __name__ == "__main__":
+    if sys.platform != 'win32': signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     run_simulation()
