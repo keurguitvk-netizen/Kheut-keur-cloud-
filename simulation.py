@@ -1,9 +1,13 @@
-import threading
-import random
-import time
+import threading, random, time, sys
 from lru_cache import LRUCache
 
-def worker(cache, thread_id, num_ops):
+def color_print(msg, color_code):
+    if sys.stdout.isatty() and sys.platform != 'win32':
+        print(f"\033[{color_code}m{msg}\033[0m")
+    else:
+        print(msg)
+
+def worker(cache, thread_id, num_ops, stats, stats_lock):
     for i in range(num_ops):
         key = random.randint(1, 20)
         val = random.randint(1, 100)
@@ -11,10 +15,14 @@ def worker(cache, thread_id, num_ops):
         # Randomly choose between put and get
         if random.random() < 0.7:
             cache.put(key, val)
-            print(f"Thread {thread_id}: put({key}, {val})")
+            color_print(f"Thread {thread_id}: put({key}, {val})", 34)
         else:
-            res = cache.get(key)
-            print(f"Thread {thread_id}: get({key}) -> {res}")
+            result = cache.get(key)
+            with stats_lock:
+                if result != -1: stats['hits'] += 1
+                else: stats['misses'] += 1
+            label = "(HIT)" if result != -1 else "(MISS)"
+            color_print(f"Thread {thread_id}: get({key}) -> {result} {label}", 32 if result != -1 else 33)
 
         # Briefly sleep to simulate work and increase chance of context switching
         time.sleep(0.001)
@@ -24,10 +32,11 @@ def run_simulation():
     cache = LRUCache(capacity)
     num_threads = 5
     ops_per_thread = 100
+    stats, stats_lock = {'hits': 0, 'misses': 0}, threading.Lock()
 
     threads = []
     for i in range(num_threads):
-        t = threading.Thread(target=worker, args=(cache, i, ops_per_thread))
+        t = threading.Thread(target=worker, args=(cache, i, ops_per_thread, stats, stats_lock))
         threads.append(t)
         t.start()
 
@@ -35,6 +44,10 @@ def run_simulation():
         t.join()
 
     print("\nSimulation complete.")
+    hits, misses = stats['hits'], stats['misses']
+    total = hits + misses
+    hit_rate = (hits / total * 100) if total > 0 else 0
+    print(f"Stats: {hits} Hits, {misses} Misses (Hit Rate: {hit_rate:.1f}%)")
     print(f"Final cache size: {len(cache)}")
     assert len(cache) <= capacity, f"Cache size {len(cache)} exceeds capacity {capacity}!"
 
