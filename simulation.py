@@ -14,7 +14,8 @@ def worker(cache, thread_id, num_ops):
             print(f"Thread {thread_id}: put({key}, {val})")
         else:
             res = cache.get(key)
-            print(f"Thread {thread_id}: get({key}) -> {res}")
+            lbl = "(HIT)" if res != -1 else "(MISS)"
+            print(f"Thread {thread_id}: get({key}) -> {res} {lbl}")
 
         # Briefly sleep to simulate work and increase chance of context switching
         time.sleep(0.001)
