@@ -1,7 +1,9 @@
 import threading
 import random
-import time
+import signal
 import sys
+import time
+
 from lru_cache import LRUCache
 
 class Stats:
@@ -58,19 +60,20 @@ def run_simulation():
         threads.append(t)
         t.start()
 
+    start_time = time.time()
     for t in threads:
         t.join()
+    duration = time.time() - start_time
 
-    print("\nSimulation complete.")
+    print(f"\nSimulation complete in {duration:.2f}s.")
     total_gets = stats.hits + stats.misses
     hit_rate = (stats.hits / total_gets * 100) if total_gets > 0 else 0
     print(f"Stats: {stats.hits} Hits, {stats.misses} Misses (Hit Rate: {hit_rate:.2f}%)")
-    print(f"Final cache size: {len(cache)}")
+    print(f"Final cache (MRU -> LRU): {cache}")
     assert len(cache) <= capacity, f"Cache size {len(cache)} exceeds capacity {capacity}!"
 
     # Verify internal consistency
     with cache.lock:
-        # Check dictionary and list size match
         curr = cache.head.next
         count = 0
         keys_in_list = []
@@ -79,15 +82,18 @@ def run_simulation():
             curr = curr.next
             count += 1
 
-        print(f"Internal list size: {count}")
         assert count == len(cache.cache), f"List size {count} != Cache dict size {len(cache.cache)}"
         assert count <= capacity, f"List size {count} exceeds capacity {capacity}"
-
-        # Check all keys in dict are in list
         for key in cache.cache:
             assert key in keys_in_list, f"Key {key} in dict but not in list"
 
-    print("All checks passed! No corruption detected and eviction logic is working.")
+    color_print("✅ Consistency Check Passed: No corruption detected.", "32")
+
 
 if __name__ == "__main__":
+    # Graceful exit on Ctrl+C
+    signal.signal(signal.SIGINT, lambda sig, frame: sys.exit(0))
+    # Handle broken pipes gracefully (e.g. when piping to 'head')
+    if sys.platform != "win32":
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     run_simulation()
