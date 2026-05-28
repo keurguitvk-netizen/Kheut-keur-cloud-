@@ -9,8 +9,9 @@ class Node:
 
 class LRUCache:
     def __init__(self, capacity: int):
-        if capacity <= 0:
-            raise ValueError("Capacity must be positive")
+        # Strict type check to prevent NaN or Infinity from bypassing capacity limits
+        if not isinstance(capacity, int) or capacity <= 0:
+            raise ValueError("Capacity must be a positive integer")
         self.capacity = capacity
         self.cache = {}  # key -> Node
         # Dummy nodes to simplify add/remove logic
