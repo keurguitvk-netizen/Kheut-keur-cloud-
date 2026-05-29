@@ -2,6 +2,7 @@ import threading
 import random
 import time
 import sys
+import signal
 from lru_cache import LRUCache
 
 class Stats:
@@ -46,6 +47,8 @@ def worker(cache, thread_id, num_ops, stats):
         time.sleep(0.001)
 
 def run_simulation():
+    print("🚀 Starting multi-threaded LRU Cache simulation...\n")
+    start_time = time.perf_counter()
     capacity = 10
     cache = LRUCache(capacity)
     stats = Stats()
@@ -61,10 +64,13 @@ def run_simulation():
     for t in threads:
         t.join()
 
-    print("\nSimulation complete.")
+    duration = time.perf_counter() - start_time
+    print("\n✨ Simulation complete.")
     total_gets = stats.hits + stats.misses
     hit_rate = (stats.hits / total_gets * 100) if total_gets > 0 else 0
-    print(f"Stats: {stats.hits} Hits, {stats.misses} Misses (Hit Rate: {hit_rate:.2f}%)")
+    print(f"📊 Stats: {stats.hits} Hits, {stats.misses} Misses (Hit Rate: {hit_rate:.2f}%)")
+    print(f"⏱️ Duration: {duration:.4f}s")
+    print(f"📦 Final cache state (MRU -> LRU): {cache}")
     print(f"Final cache size: {len(cache)}")
     assert len(cache) <= capacity, f"Cache size {len(cache)} exceeds capacity {capacity}!"
 
@@ -87,7 +93,9 @@ def run_simulation():
         for key in cache.cache:
             assert key in keys_in_list, f"Key {key} in dict but not in list"
 
-    print("All checks passed! No corruption detected and eviction logic is working.")
+    print("✅ All checks passed! No corruption detected and eviction logic is working.")
 
 if __name__ == "__main__":
+    if sys.platform != "win32":
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     run_simulation()
