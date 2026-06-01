@@ -46,27 +46,18 @@ def worker(cache, thread_id, num_ops, stats):
         time.sleep(0.001)
 
 def run_simulation():
-    capacity = 10
-    cache = LRUCache(capacity)
-    stats = Stats()
-    num_threads = 5
-    ops_per_thread = 100
-
-    threads = []
-    for i in range(num_threads):
-        t = threading.Thread(target=worker, args=(cache, i, ops_per_thread, stats))
-        threads.append(t)
-        t.start()
-
-    for t in threads:
-        t.join()
-
-    print("\nSimulation complete.")
+    print(f"🚀 Starting LRU Cache Simulation...")
+    start_time = time.perf_counter()
+    capacity, num_threads, ops_per_thread = 10, 5, 100
+    cache, stats = LRUCache(capacity), Stats()
+    threads = [threading.Thread(target=worker, args=(cache, i, ops_per_thread, stats)) for i in range(num_threads)]
+    for t in threads: t.start()
+    for t in threads: t.join()
+    duration = time.perf_counter() - start_time
     total_gets = stats.hits + stats.misses
     hit_rate = (stats.hits / total_gets * 100) if total_gets > 0 else 0
-    print(f"Stats: {stats.hits} Hits, {stats.misses} Misses (Hit Rate: {hit_rate:.2f}%)")
-    print(f"Final cache size: {len(cache)}")
-    assert len(cache) <= capacity, f"Cache size {len(cache)} exceeds capacity {capacity}!"
+    print(f"\n✨ Done in {duration:.3f}s\n📊 Stats: {stats.hits} Hits, {stats.misses} Misses ({hit_rate:.2f}%)\n📦 State: {cache}")
+    assert len(cache) <= capacity
 
     # Verify internal consistency
     with cache.lock:
@@ -87,7 +78,7 @@ def run_simulation():
         for key in cache.cache:
             assert key in keys_in_list, f"Key {key} in dict but not in list"
 
-    print("All checks passed! No corruption detected and eviction logic is working.")
+    print("✅ All checks passed!")
 
 if __name__ == "__main__":
     run_simulation()
