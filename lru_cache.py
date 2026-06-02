@@ -7,6 +7,9 @@ class Node:
         self.prev = None
         self.next = None
 
+    def __repr__(self):
+        return f"Node({self.key}: {self.value})"
+
 class LRUCache:
     def __init__(self, capacity: int):
         if capacity <= 0:
@@ -28,7 +31,10 @@ class LRUCache:
         next_node.prev = prev_node
 
     def _add(self, node: Node):
-        """Adds a node to the end of the doubly linked list (MRU position)."""
+        """
+        Adds a node to the end of the doubly linked list (MRU position).
+        Internal layout: [head] <-> LRU <-> ... <-> MRU <-> [tail]
+        """
         last_node = self.tail.prev
         last_node.next = node
         node.prev = last_node
@@ -68,3 +74,13 @@ class LRUCache:
         """Returns the current number of items in the cache."""
         with self.lock:
             return len(self.cache)
+
+    def __repr__(self):
+        """Returns a string representation of the cache (MRU to LRU)."""
+        with self.lock:
+            items = []
+            curr = self.tail.prev
+            while curr != self.head:
+                items.append(f"{curr.key}:{curr.value}")
+                curr = curr.prev
+            return "{" + ", ".join(items) + "}"
