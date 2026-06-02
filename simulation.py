@@ -46,6 +46,9 @@ def worker(cache, thread_id, num_ops, stats):
         time.sleep(0.001)
 
 def run_simulation():
+    color_print("🚀 Starting LRU Cache Multi-threaded Simulation...", "36")
+    start_time = time.perf_counter()
+
     capacity = 10
     cache = LRUCache(capacity)
     stats = Stats()
@@ -61,11 +64,14 @@ def run_simulation():
     for t in threads:
         t.join()
 
-    print("\nSimulation complete.")
+    duration = time.perf_counter() - start_time
+    print(f"\n✨ Simulation complete in {duration:.4f}s.")
+
     total_gets = stats.hits + stats.misses
     hit_rate = (stats.hits / total_gets * 100) if total_gets > 0 else 0
-    print(f"Stats: {stats.hits} Hits, {stats.misses} Misses (Hit Rate: {hit_rate:.2f}%)")
-    print(f"Final cache size: {len(cache)}")
+    print(f"📊 Stats: {stats.hits} Hits, {stats.misses} Misses (Hit Rate: {hit_rate:.2f}%)")
+    print(f"📦 Cache State (MRU -> LRU): {cache}")
+
     assert len(cache) <= capacity, f"Cache size {len(cache)} exceeds capacity {capacity}!"
 
     # Verify internal consistency
@@ -79,7 +85,6 @@ def run_simulation():
             curr = curr.next
             count += 1
 
-        print(f"Internal list size: {count}")
         assert count == len(cache.cache), f"List size {count} != Cache dict size {len(cache.cache)}"
         assert count <= capacity, f"List size {count} exceeds capacity {capacity}"
 
@@ -87,7 +92,7 @@ def run_simulation():
         for key in cache.cache:
             assert key in keys_in_list, f"Key {key} in dict but not in list"
 
-    print("All checks passed! No corruption detected and eviction logic is working.")
+    print("✅ All checks passed! No corruption detected and eviction logic is working.")
 
 if __name__ == "__main__":
     run_simulation()
