@@ -1,8 +1,10 @@
-import threading
 import random
-import time
 import sys
+import threading
+import time
+
 from lru_cache import LRUCache
+
 
 class Stats:
     def __init__(self):
@@ -18,11 +20,13 @@ class Stats:
         with self.lock:
             self.misses += 1
 
+
 def color_print(msg, color_code=None):
     if sys.stdout.isatty() and color_code:
         print(f"\033[{color_code}m{msg}\033[0m")
     else:
         print(msg)
+
 
 def worker(cache, thread_id, num_ops, stats):
     for i in range(num_ops):
@@ -45,12 +49,16 @@ def worker(cache, thread_id, num_ops, stats):
         # Briefly sleep to simulate work and increase chance of context switching
         time.sleep(0.001)
 
+
 def run_simulation():
     capacity = 10
     cache = LRUCache(capacity)
     stats = Stats()
     num_threads = 5
     ops_per_thread = 100
+
+    color_print(f"🚀 Starting simulation with {num_threads} threads, {ops_per_thread} ops each...", "1;32")
+    start_time = time.perf_counter()
 
     threads = []
     for i in range(num_threads):
@@ -61,11 +69,19 @@ def run_simulation():
     for t in threads:
         t.join()
 
-    print("\nSimulation complete.")
+    duration = time.perf_counter() - start_time
+    print("\n" + "=" * 40)
+    color_print("📊 SIMULATION SUMMARY", "1;35")
+    print("=" * 40)
     total_gets = stats.hits + stats.misses
     hit_rate = (stats.hits / total_gets * 100) if total_gets > 0 else 0
-    print(f"Stats: {stats.hits} Hits, {stats.misses} Misses (Hit Rate: {hit_rate:.2f}%)")
-    print(f"Final cache size: {len(cache)}")
+
+    color_print(f"✨ Hits:      {stats.hits}", "32")
+    color_print(f"❌ Misses:    {stats.misses}", "31")
+    color_print(f"📈 Hit Rate:  {hit_rate:.2f}%", "36")
+    color_print(f"⏱️ Duration:  {duration:.4f}s", "33")
+    color_print(f"📦 Cache:     {cache}", "34")
+
     assert len(cache) <= capacity, f"Cache size {len(cache)} exceeds capacity {capacity}!"
 
     # Verify internal consistency
@@ -87,7 +103,8 @@ def run_simulation():
         for key in cache.cache:
             assert key in keys_in_list, f"Key {key} in dict but not in list"
 
-    print("All checks passed! No corruption detected and eviction logic is working.")
+    color_print("✅ All consistency checks passed!", "1;32")
+
 
 if __name__ == "__main__":
     run_simulation()
