@@ -1,0 +1,4 @@
+## 2026-06-02 - Unbounded Memory Growth via NaN/Infinity capacity inputs
+**Vulnerability:** The `LRUCache` accepted `float('nan')` and `float('inf')` as valid capacities. In Python, `NaN` and `Infinity` can bypass simple inequality checks like `len(cache) > capacity` because `len(cache) > float('nan')` is always `False`, and `len(cache) > float('inf')` is also `False` for any finite cache size. This leads to unbounded memory growth as eviction never triggers.
+**Learning:** Simple numeric comparisons in Python are insufficient for validating resource limits if the input can be a float. `NaN` comparisons always return `False`.
+**Prevention:** Use strict type validation with `isinstance(capacity, int)` for all numeric resource limits and configuration values to prevent bypasses using special floating-point values.
