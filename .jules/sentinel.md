@@ -1,0 +1,4 @@
+## 2026-06-02 - Unbounded Memory Growth via Non-Integer Capacity
+**Vulnerability:** The `LRUCache` allowed `float('nan')` and `float('inf')` as capacity values. The check `if capacity <= 0` returns `False` for `NaN`, and `Infinity` is greater than any finite number, allowing the cache to grow without bounds and potentially causing a Denial of Service (DoS) through memory exhaustion.
+**Learning:** Python's comparison logic with `NaN` can be unintuitive; `NaN <= 0` is `False`, and `NaN > 0` is also `False`. Relying solely on inequality checks for numeric limits is insufficient when the input can be a float.
+**Prevention:** Use strict type validation with `isinstance(capacity, int)` to ensure that only integer values are accepted for resource limits, preventing bypasses using special float values.
