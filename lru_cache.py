@@ -68,3 +68,12 @@ class LRUCache:
         """Returns the current number of items in the cache."""
         with self.lock:
             return len(self.cache)
+
+    def __repr__(self):
+        with self.lock:
+            if not self.cache: return "Empty"
+            res, curr = [], self.tail.prev
+            while curr != self.head:
+                res.append(f"{curr.key}:{curr.value}")
+                curr = curr.prev
+            return " -> ".join(res)

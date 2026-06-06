@@ -58,36 +58,41 @@ def run_simulation():
         threads.append(t)
         t.start()
 
-    for t in threads:
-        t.join()
+    color_print("🚀 Starting simulation...", "1;36")
+    start_t = time.perf_counter()
+    try:
+        while any(t.is_alive() for t in threads):
+            for t in threads: t.join(0.1)
+    except KeyboardInterrupt:
+        print("\n🛑 Interrupted."); sys.exit(1)
 
-    print("\nSimulation complete.")
-    total_gets = stats.hits + stats.misses
-    hit_rate = (stats.hits / total_gets * 100) if total_gets > 0 else 0
-    print(f"Stats: {stats.hits} Hits, {stats.misses} Misses (Hit Rate: {hit_rate:.2f}%)")
-    print(f"Final cache size: {len(cache)}")
+    duration = time.perf_counter() - start_t
+    print(f"\n✨ Simulation complete in {duration:.2f}s.")
+    total = stats.hits + stats.misses
+    rate = (stats.hits / total * 100) if total > 0 else 0
+    color_print(f"📊 Stats: {stats.hits} Hits, {stats.misses} Misses (Rate: {rate:.2f}%)", "1")
+    color_print(f"📦 Final cache state (MRU -> LRU): {cache}", "35")
     assert len(cache) <= capacity, f"Cache size {len(cache)} exceeds capacity {capacity}!"
 
     # Verify internal consistency
     with cache.lock:
         # Check dictionary and list size match
-        curr = cache.head.next
-        count = 0
-        keys_in_list = []
+        curr, count, keys_in_list = cache.head.next, 0, []
         while curr != cache.tail:
             keys_in_list.append(curr.key)
             curr = curr.next
             count += 1
 
-        print(f"Internal list size: {count}")
-        assert count == len(cache.cache), f"List size {count} != Cache dict size {len(cache.cache)}"
+        assert (
+            count == len(cache.cache)
+        ), f"List size {count} != Cache dict size {len(cache.cache)}"
         assert count <= capacity, f"List size {count} exceeds capacity {capacity}"
 
         # Check all keys in dict are in list
         for key in cache.cache:
             assert key in keys_in_list, f"Key {key} in dict but not in list"
 
-    print("All checks passed! No corruption detected and eviction logic is working.")
+    color_print("✅ All checks passed!", "32")
 
 if __name__ == "__main__":
     run_simulation()
