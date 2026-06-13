@@ -52,6 +52,9 @@ def run_simulation():
     num_threads = 5
     ops_per_thread = 100
 
+    color_print(f"🚀 Starting multi-threaded simulation (threads={num_threads}, ops/thread={ops_per_thread})...", "36")
+    start_time = time.perf_counter()
+
     threads = []
     for i in range(num_threads):
         t = threading.Thread(target=worker, args=(cache, i, ops_per_thread, stats))
@@ -61,14 +64,19 @@ def run_simulation():
     for t in threads:
         t.join()
 
-    print("\nSimulation complete.")
+    end_time = time.perf_counter()
+    duration = end_time - start_time
+
+    color_print(f"\n✨ Simulation complete in {duration:.3f}s.", "32")
     total_gets = stats.hits + stats.misses
     hit_rate = (stats.hits / total_gets * 100) if total_gets > 0 else 0
-    print(f"Stats: {stats.hits} Hits, {stats.misses} Misses (Hit Rate: {hit_rate:.2f}%)")
-    print(f"Final cache size: {len(cache)}")
+    color_print(f"📊 Stats: {stats.hits} Hits, {stats.misses} Misses (Hit Rate: {hit_rate:.2f}%)", "32")
+    color_print(f"📦 Final cache state (MRU -> LRU): {cache}", "32")
+    color_print(f"📦 Final cache size: {len(cache)} / {capacity}", "32")
     assert len(cache) <= capacity, f"Cache size {len(cache)} exceeds capacity {capacity}!"
 
     # Verify internal consistency
+    color_print("✅ Running consistency checks...", "32")
     with cache.lock:
         # Check dictionary and list size match
         curr = cache.head.next
