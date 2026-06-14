@@ -1,0 +1,4 @@
+## 2026-06-02 - Denial of Service via unbounded LRUCache capacity
+**Vulnerability:** The `LRUCache` constructor accepted non-integer types for `capacity`. Specifically, `float('inf')` and `float('nan')` could be used to bypass the `capacity <= 0` check. In Python, `float('inf') > 0` is true, and `NaN` comparisons with `0` are false, allowing an `LRUCache` to be initialized with an effectively unbounded capacity.
+**Learning:** Standard numeric comparisons in Python (like `<= 0`) are insufficient to validate resource limits if special float values like `inf` or `nan` are allowed. An attacker providing these values could cause the application to consume unbounded memory, leading to a Denial of Service (DoS).
+**Prevention:** Always use strict type validation (e.g., `isinstance(capacity, int)`) for numeric resource limits in Python. This ensures that only true integers are used for capacity and prevents exploitation via float-specific behaviors.
