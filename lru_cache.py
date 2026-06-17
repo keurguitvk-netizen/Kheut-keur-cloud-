@@ -9,13 +9,20 @@ class Node:
 
 class LRUCache:
     def __init__(self, capacity: int):
-        if capacity <= 0:
-            raise ValueError("Capacity must be positive")
+        # SECURITY: Ensure capacity is a positive integer to prevent Denial of Service
+        # via resource exhaustion (e.g., if capacity is float('inf') or float('nan')).
+        if not isinstance(capacity, int) or capacity <= 0:
+            raise ValueError("Capacity must be a positive integer")
         self.capacity = capacity
         self.cache = {}  # key -> Node
-        # Dummy nodes to simplify add/remove logic
-        self.head = Node(0, 0)
-        self.tail = Node(0, 0)
+
+        # SECURITY: Use unique sentinel objects as keys for dummy nodes to avoid
+        # potential key collisions with user-provided keys.
+        self._head_key = object()
+        self._tail_key = object()
+        self.head = Node(self._head_key, None)
+        self.tail = Node(self._tail_key, None)
+
         self.head.next = self.tail
         self.tail.prev = self.head
         self.lock = threading.Lock()
@@ -24,8 +31,10 @@ class LRUCache:
         """Removes a node from the doubly linked list."""
         prev_node = node.prev
         next_node = node.next
-        prev_node.next = next_node
-        next_node.prev = prev_node
+        if prev_node:
+            prev_node.next = next_node
+        if next_node:
+            next_node.prev = prev_node
 
     def _add(self, node: Node):
         """Adds a node to the end of the doubly linked list (MRU position)."""
@@ -61,8 +70,9 @@ class LRUCache:
             if len(self.cache) > self.capacity:
                 # Evict the least recently used node (at the head of the list)
                 lru_node = self.head.next
-                self._remove(lru_node)
-                del self.cache[lru_node.key]
+                if lru_node != self.tail:
+                    self._remove(lru_node)
+                    del self.cache[lru_node.key]
 
     def __len__(self):
         """Returns the current number of items in the cache."""
