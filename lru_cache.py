@@ -7,6 +7,9 @@ class Node:
         self.prev = None
         self.next = None
 
+    def __repr__(self):
+        return f"{self.key}:{self.value}"
+
 class LRUCache:
     def __init__(self, capacity: int):
         if capacity <= 0:
@@ -68,3 +71,14 @@ class LRUCache:
         """Returns the current number of items in the cache."""
         with self.lock:
             return len(self.cache)
+
+    def __repr__(self):
+        """Returns a thread-safe visualization of the cache from MRU to LRU."""
+        with self.lock:
+            # In this implementation, self.tail.prev is MRU and self.head.next is LRU
+            nodes = []
+            curr = self.tail.prev
+            while curr != self.head:
+                nodes.append(repr(curr))
+                curr = curr.prev
+            return " -> ".join(nodes)
