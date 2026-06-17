@@ -4,6 +4,7 @@ import time
 import sys
 from lru_cache import LRUCache
 
+
 class Stats:
     def __init__(self):
         self.hits = 0
@@ -18,11 +19,13 @@ class Stats:
         with self.lock:
             self.misses += 1
 
+
 def color_print(msg, color_code=None):
     if sys.stdout.isatty() and color_code:
         print(f"\033[{color_code}m{msg}\033[0m")
     else:
         print(msg)
+
 
 def worker(cache, thread_id, num_ops, stats):
     for i in range(num_ops):
@@ -45,7 +48,10 @@ def worker(cache, thread_id, num_ops, stats):
         # Briefly sleep to simulate work and increase chance of context switching
         time.sleep(0.001)
 
+
 def run_simulation():
+    color_print("🚀 Starting multi-threaded LRU Cache simulation...", "36")
+    start_time = time.perf_counter()
     capacity = 10
     cache = LRUCache(capacity)
     stats = Stats()
@@ -61,12 +67,18 @@ def run_simulation():
     for t in threads:
         t.join()
 
-    print("\nSimulation complete.")
+    duration = time.perf_counter() - start_time
+    color_print(f"\n✨ Simulation complete in {duration:.3f}s.", "32")
     total_gets = stats.hits + stats.misses
     hit_rate = (stats.hits / total_gets * 100) if total_gets > 0 else 0
-    print(f"Stats: {stats.hits} Hits, {stats.misses} Misses (Hit Rate: {hit_rate:.2f}%)")
-    print(f"Final cache size: {len(cache)}")
-    assert len(cache) <= capacity, f"Cache size {len(cache)} exceeds capacity {capacity}!"
+    print(
+        f"📊 Stats: {stats.hits} Hits, {stats.misses} Misses (Hit Rate: {hit_rate:.2f}%)"
+    )
+    print(f"📦 Cache State (MRU -> LRU): {cache}")
+    print(f"📦 Final cache size: {len(cache)}")
+    assert (
+        len(cache) <= capacity
+    ), f"Cache size {len(cache)} exceeds capacity {capacity}!"
 
     # Verify internal consistency
     with cache.lock:
@@ -80,14 +92,17 @@ def run_simulation():
             count += 1
 
         print(f"Internal list size: {count}")
-        assert count == len(cache.cache), f"List size {count} != Cache dict size {len(cache.cache)}"
+        assert count == len(
+            cache.cache
+        ), f"List size {count} != Cache dict size {len(cache.cache)}"
         assert count <= capacity, f"List size {count} exceeds capacity {capacity}"
 
         # Check all keys in dict are in list
         for key in cache.cache:
             assert key in keys_in_list, f"Key {key} in dict but not in list"
 
-    print("All checks passed! No corruption detected and eviction logic is working.")
+    print("✅ All checks passed! No corruption detected and eviction logic is working.")
+
 
 if __name__ == "__main__":
     run_simulation()
