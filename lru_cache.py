@@ -9,6 +9,10 @@ class Node:
 
 class LRUCache:
     def __init__(self, capacity: int):
+        # Strict type checking for capacity to prevent Denial of Service (DoS) attacks.
+        # Floats like NaN or Infinity can bypass size checks and lead to unbounded memory growth.
+        if not isinstance(capacity, int):
+            raise TypeError("Capacity must be an integer")
         if capacity <= 0:
             raise ValueError("Capacity must be positive")
         self.capacity = capacity
