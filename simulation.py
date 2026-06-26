@@ -32,7 +32,7 @@ def worker(cache, thread_id, num_ops, stats):
         # Randomly choose between put and get
         if random.random() < 0.7:
             cache.put(key, val)
-            color_print(f"Thread {thread_id}: put({key}, {val})", "34")
+            color_print(f"Thread {thread_id}: put({key}, {val}) (PUT)", "34")
         else:
             res = cache.get(key)
             if res != -1:
@@ -46,6 +46,7 @@ def worker(cache, thread_id, num_ops, stats):
         time.sleep(0.001)
 
 def run_simulation():
+    color_print("🚀 Starting LRU Cache Multi-threaded Simulation...", "1;36")
     capacity = 10
     cache = LRUCache(capacity)
     stats = Stats()
@@ -61,11 +62,21 @@ def run_simulation():
     for t in threads:
         t.join()
 
-    print("\nSimulation complete.")
+    color_print("\n" + "="*40, "1")
+    color_print("📊 Simulation Results", "1")
+    color_print("="*40, "1")
+
     total_gets = stats.hits + stats.misses
     hit_rate = (stats.hits / total_gets * 100) if total_gets > 0 else 0
-    print(f"Stats: {stats.hits} Hits, {stats.misses} Misses (Hit Rate: {hit_rate:.2f}%)")
-    print(f"Final cache size: {len(cache)}")
+
+    color_print(f"🎯 Hits:       {stats.hits}", "32")
+    color_print(f"❌ Misses:     {stats.misses}", "33")
+    color_print(f"📈 Hit Rate:   {hit_rate:.2f}%", "1;32" if hit_rate > 50 else "1;33")
+    color_print(f"📦 Cache Size: {len(cache)} / {capacity}", "36")
+
+    color_print("\n🔍 Final Cache State (LRU -> MRU):", "1")
+    color_print(f"   {cache}", "36")
+    print("="*40)
     assert len(cache) <= capacity, f"Cache size {len(cache)} exceeds capacity {capacity}!"
 
     # Verify internal consistency
