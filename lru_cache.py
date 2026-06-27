@@ -9,6 +9,10 @@ class Node:
 
 class LRUCache:
     def __init__(self, capacity: int):
+        # Security: Prevent DoS by ensuring capacity is a positive integer.
+        # This prevents NaN or Infinity bypasses which would disable eviction.
+        if not isinstance(capacity, int):
+            raise TypeError("Capacity must be an integer")
         if capacity <= 0:
             raise ValueError("Capacity must be positive")
         self.capacity = capacity
