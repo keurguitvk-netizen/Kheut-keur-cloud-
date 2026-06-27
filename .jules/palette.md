@@ -5,3 +5,7 @@
 ## 2026-05-20 - Thread-Safe Simulation Statistics
 **Learning:** In multi-threaded Python simulations, a dedicated `Stats` class with a `threading.Lock` is an effective pattern for maintaining atomic counters without polluting the core logic of the system being tested.
 **Action:** Implement a simple `Stats` class with `record_*` methods for thread-safe telemetry in CLI tools.
+
+## 2026-05-21 - Visual Feedback with Emojis in CLI
+**Learning:** Emojis provide immediate, scannable visual cues in dense CLI logs, significantly improving the "glanceability" of multi-threaded operations. They should be used alongside descriptive text labels to maintain accessibility.
+**Action:** Use emojis like 📥, ✅, and ❌ for operation status and 📊, ✨ for summaries to delight users and improve information density.
