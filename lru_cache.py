@@ -1,5 +1,6 @@
 import threading
 
+
 class Node:
     def __init__(self, key, value):
         self.key = key
@@ -7,8 +8,12 @@ class Node:
         self.prev = None
         self.next = None
 
+
 class LRUCache:
     def __init__(self, capacity: int):
+        # Prevent DoS via NaN/Infinity bypass by strictly validating the type.
+        if not isinstance(capacity, int):
+            raise TypeError("Capacity must be an integer")
         if capacity <= 0:
             raise ValueError("Capacity must be positive")
         self.capacity = capacity
