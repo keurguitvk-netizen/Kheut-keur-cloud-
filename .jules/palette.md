@@ -5,3 +5,7 @@
 ## 2026-05-20 - Thread-Safe Simulation Statistics
 **Learning:** In multi-threaded Python simulations, a dedicated `Stats` class with a `threading.Lock` is an effective pattern for maintaining atomic counters without polluting the core logic of the system being tested.
 **Action:** Implement a simple `Stats` class with `record_*` methods for thread-safe telemetry in CLI tools.
+
+## 2026-05-20 - Thread-Safe State Visualization
+**Learning:** For thread-safe data structures, implementing a `__repr__` method that acquires the internal lock allows for safe and consistent visualization of the object's state in CLI tools or logs, which is invaluable for debugging concurrent behavior.
+**Action:** Always wrap state traversal in `__repr__` with the same synchronization primitive (e.g., `self.lock`) used for mutations.
