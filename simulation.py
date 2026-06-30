@@ -32,7 +32,7 @@ def worker(cache, thread_id, num_ops, stats):
         # Randomly choose between put and get
         if random.random() < 0.7:
             cache.put(key, val)
-            color_print(f"Thread {thread_id}: put({key}, {val})", "34")
+            color_print(f"Thread {thread_id}: put({key}, {val}) (PUT)", "34")
         else:
             res = cache.get(key)
             if res != -1:
@@ -52,6 +52,9 @@ def run_simulation():
     num_threads = 5
     ops_per_thread = 100
 
+    color_print(f"\n🚀 Starting LRU Cache simulation with capacity {capacity}...", "1")
+    print(f"Running {num_threads} threads, each performing {ops_per_thread} operations.\n")
+
     threads = []
     for i in range(num_threads):
         t = threading.Thread(target=worker, args=(cache, i, ops_per_thread, stats))
@@ -61,11 +64,19 @@ def run_simulation():
     for t in threads:
         t.join()
 
-    print("\nSimulation complete.")
+    color_print("\n✨ Simulation complete.", "1")
     total_gets = stats.hits + stats.misses
     hit_rate = (stats.hits / total_gets * 100) if total_gets > 0 else 0
-    print(f"Stats: {stats.hits} Hits, {stats.misses} Misses (Hit Rate: {hit_rate:.2f}%)")
-    print(f"Final cache size: {len(cache)}")
+
+    color_print("📊 Stats Summary:", "1")
+    print(f"  - Hits:   {stats.hits}")
+    print(f"  - Misses: {stats.misses}")
+    print(f"  - Hit Rate: {hit_rate:.2f}%")
+    print(f"  - Final cache size: {len(cache)}")
+
+    color_print("\n🔍 Final Cache State (LRU -> MRU):", "36")
+    print(f"  {cache}")
+
     assert len(cache) <= capacity, f"Cache size {len(cache)} exceeds capacity {capacity}!"
 
     # Verify internal consistency
@@ -87,7 +98,7 @@ def run_simulation():
         for key in cache.cache:
             assert key in keys_in_list, f"Key {key} in dict but not in list"
 
-    print("All checks passed! No corruption detected and eviction logic is working.")
+    color_print("\n✅ All checks passed! No corruption detected and eviction logic is working.", "32")
 
 if __name__ == "__main__":
     run_simulation()
