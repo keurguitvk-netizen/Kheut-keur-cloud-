@@ -4,6 +4,7 @@ import time
 import sys
 from lru_cache import LRUCache
 
+
 class Stats:
     def __init__(self):
         self.hits = 0
@@ -18,11 +19,13 @@ class Stats:
         with self.lock:
             self.misses += 1
 
+
 def color_print(msg, color_code=None):
     if sys.stdout.isatty() and color_code:
         print(f"\033[{color_code}m{msg}\033[0m")
     else:
         print(msg)
+
 
 def worker(cache, thread_id, num_ops, stats):
     for i in range(num_ops):
@@ -32,7 +35,7 @@ def worker(cache, thread_id, num_ops, stats):
         # Randomly choose between put and get
         if random.random() < 0.7:
             cache.put(key, val)
-            color_print(f"Thread {thread_id}: put({key}, {val})", "34")
+            color_print(f"Thread {thread_id}: put({key}, {val}) (PUT)", "34")
         else:
             res = cache.get(key)
             if res != -1:
@@ -44,6 +47,7 @@ def worker(cache, thread_id, num_ops, stats):
 
         # Briefly sleep to simulate work and increase chance of context switching
         time.sleep(0.001)
+
 
 def run_simulation():
     capacity = 10
@@ -61,12 +65,25 @@ def run_simulation():
     for t in threads:
         t.join()
 
-    print("\nSimulation complete.")
+    color_print("\n" + "=" * 40, "1")
+    color_print("🚀 Simulation Complete", "1;32")
+    color_print("=" * 40, "1")
+
     total_gets = stats.hits + stats.misses
     hit_rate = (stats.hits / total_gets * 100) if total_gets > 0 else 0
-    print(f"Stats: {stats.hits} Hits, {stats.misses} Misses (Hit Rate: {hit_rate:.2f}%)")
-    print(f"Final cache size: {len(cache)}")
-    assert len(cache) <= capacity, f"Cache size {len(cache)} exceeds capacity {capacity}!"
+
+    color_print("\n📊 Statistics:", "1")
+    print(f"  - Hits:   {stats.hits}")
+    print(f"  - Misses: {stats.misses}")
+    print(f"  - Rate:   {hit_rate:.2f}%")
+
+    color_print("\n💾 Cache State:", "1")
+    print(f"  - Size:     {len(cache)} / {capacity}")
+    color_print(f"  - Content:  {cache}", "36")
+
+    assert (
+        len(cache) <= capacity
+    ), f"Cache size {len(cache)} exceeds capacity {capacity}!"
 
     # Verify internal consistency
     with cache.lock:
@@ -80,14 +97,20 @@ def run_simulation():
             count += 1
 
         print(f"Internal list size: {count}")
-        assert count == len(cache.cache), f"List size {count} != Cache dict size {len(cache.cache)}"
+        assert count == len(
+            cache.cache
+        ), f"List size {count} != Cache dict size {len(cache.cache)}"
         assert count <= capacity, f"List size {count} exceeds capacity {capacity}"
 
         # Check all keys in dict are in list
         for key in cache.cache:
             assert key in keys_in_list, f"Key {key} in dict but not in list"
 
-    print("All checks passed! No corruption detected and eviction logic is working.")
+    color_print(
+        "\n✅ All checks passed! No corruption detected and eviction logic is working.\n",
+        "32",
+    )
+
 
 if __name__ == "__main__":
     run_simulation()
