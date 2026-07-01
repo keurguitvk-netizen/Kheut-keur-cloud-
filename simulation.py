@@ -61,11 +61,21 @@ def run_simulation():
     for t in threads:
         t.join()
 
-    print("\nSimulation complete.")
+    color_print("\n" + "=" * 40, "1")
+    color_print("🚀 Simulation complete.", "32;1")
+    color_print("=" * 40, "1")
+
     total_gets = stats.hits + stats.misses
     hit_rate = (stats.hits / total_gets * 100) if total_gets > 0 else 0
-    print(f"Stats: {stats.hits} Hits, {stats.misses} Misses (Hit Rate: {hit_rate:.2f}%)")
-    print(f"Final cache size: {len(cache)}")
+
+    print(f"\nFinal Cache State: {cache}")
+
+    color_print("\n📊 Summary Statistics:", "1")
+    print(f"  • Hits:   {stats.hits}")
+    print(f"  • Misses: {stats.misses}")
+    print(f"  • Rate:   {hit_rate:.2f}%")
+    print(f"  • Size:   {len(cache)} / {capacity}")
+
     assert len(cache) <= capacity, f"Cache size {len(cache)} exceeds capacity {capacity}!"
 
     # Verify internal consistency
@@ -87,7 +97,7 @@ def run_simulation():
         for key in cache.cache:
             assert key in keys_in_list, f"Key {key} in dict but not in list"
 
-    print("All checks passed! No corruption detected and eviction logic is working.")
+    color_print("\n✅ All checks passed! No corruption detected.", "32;1")
 
 if __name__ == "__main__":
     run_simulation()
