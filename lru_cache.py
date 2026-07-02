@@ -1,11 +1,16 @@
 import threading
 
+
 class Node:
     def __init__(self, key, value):
         self.key = key
         self.value = value
         self.prev = None
         self.next = None
+
+    def __repr__(self):
+        return f"{self.key}:{self.value}"
+
 
 class LRUCache:
     def __init__(self, capacity: int):
@@ -68,3 +73,15 @@ class LRUCache:
         """Returns the current number of items in the cache."""
         with self.lock:
             return len(self.cache)
+
+    def __repr__(self):
+        """Returns a thread-safe visualization of the cache from LRU to MRU."""
+        with self.lock:
+            if not self.cache:
+                return "Empty"
+            nodes = []
+            curr = self.head.next
+            while curr != self.tail:
+                nodes.append(str(curr))
+                curr = curr.next
+            return " -> ".join(nodes)
