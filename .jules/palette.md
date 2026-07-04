@@ -5,3 +5,7 @@
 ## 2026-05-20 - Thread-Safe Simulation Statistics
 **Learning:** In multi-threaded Python simulations, a dedicated `Stats` class with a `threading.Lock` is an effective pattern for maintaining atomic counters without polluting the core logic of the system being tested.
 **Action:** Implement a simple `Stats` class with `record_*` methods for thread-safe telemetry in CLI tools.
+
+## 2026-07-03 - Visualizing Internal State in CLI Simulations
+**Learning:** When simulating data structures (like an LRU cache), providing a final visual representation of the internal state significantly improves the developer experience. Explicitly labeling the data flow (e.g., 'LRU -> MRU') removes ambiguity about the structure's orientation.
+**Action:** Implement thread-safe `__repr__` methods for core data structures and use them to visualize final states in CLI tools, using distinct colors (like cyan) to separate state from logs.
