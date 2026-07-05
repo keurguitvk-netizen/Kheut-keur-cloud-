@@ -1,0 +1,4 @@
+## 2026-07-03 - LRUCache Capacity Validation Bypass
+**Vulnerability:** The `LRUCache` constructor used a simple comparison `capacity <= 0` for validation. In Python, `float('nan')` comparisons always return `False`, allowing a cache to be initialized with a `NaN` capacity. This bypasses the eviction logic, which relies on `len(self.cache) > self.capacity`, as any comparison with `NaN` is false. This can lead to uncontrolled memory growth (DoS).
+**Learning:** Python's type hints are not enforced at runtime. Critical resource constraints must be validated with `isinstance()` to prevent bypasses using special floating-point values like `NaN` or `Infinity` when a numeric type is expected.
+**Prevention:** Use `isinstance(value, int)` for strict validation of integer-only parameters that control resource allocation or logic flow.
