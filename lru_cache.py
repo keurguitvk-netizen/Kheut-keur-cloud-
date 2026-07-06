@@ -1,5 +1,6 @@
 import threading
 
+
 class Node:
     def __init__(self, key, value):
         self.key = key
@@ -7,10 +8,13 @@ class Node:
         self.prev = None
         self.next = None
 
+
 class LRUCache:
     def __init__(self, capacity: int):
-        if capacity <= 0:
-            raise ValueError("Capacity must be positive")
+        # Explicit type check to prevent DoS via NaN/Infinity bypass which can occur
+        # because Python's comparison logic with floats can bypass 'capacity <= 0'.
+        if not isinstance(capacity, int) or capacity <= 0:
+            raise ValueError("Capacity must be a positive integer")
         self.capacity = capacity
         self.cache = {}  # key -> Node
         # Dummy nodes to simplify add/remove logic
