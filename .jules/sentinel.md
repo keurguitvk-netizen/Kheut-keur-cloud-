@@ -1,0 +1,4 @@
+## 2026-07-03 - NaN/Infinity Capacity Logic Bypass
+**Vulnerability:** The `LRUCache` accepted non-integer values for `capacity`, specifically `float('nan')` and `float('inf')`. Since comparisons with `nan` (like `len(cache) > capacity`) always return `False`, the cache would grow without bound, leading to a potential Denial of Service (DoS) via memory exhaustion. `inf` also allows the cache to grow indefinitely as the comparison would always be false until memory is exhausted.
+**Learning:** In Python, type hints are not enforced at runtime. Relying solely on `capacity <= 0` is insufficient when the input can be a float. Special floating-point values like `NaN` have unique comparison behaviors that can bypass logic intended to limit resource usage.
+**Prevention:** Use `isinstance(var, int)` to strictly validate resource-limiting parameters in Python, especially when they are used in critical logic like bounds checking.
