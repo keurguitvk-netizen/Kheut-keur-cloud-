@@ -62,6 +62,7 @@ def run_simulation():
         t.join()
 
     print("\nSimulation complete.")
+    print(f"Cache state: {cache}")
     total_gets = stats.hits + stats.misses
     hit_rate = (stats.hits / total_gets * 100) if total_gets > 0 else 0
     print(f"Stats: {stats.hits} Hits, {stats.misses} Misses (Hit Rate: {hit_rate:.2f}%)")
@@ -87,7 +88,7 @@ def run_simulation():
         for key in cache.cache:
             assert key in keys_in_list, f"Key {key} in dict but not in list"
 
-    print("All checks passed! No corruption detected and eviction logic is working.")
+    color_print("✅ All checks passed! No corruption detected and eviction logic is working.", "32")
 
 if __name__ == "__main__":
     run_simulation()
