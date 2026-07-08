@@ -1,0 +1,4 @@
+## 2026-07-03 - NaN Capacity DoS Vulnerability
+**Vulnerability:** The LRUCache allowed non-integer capacity values like `float('nan')` or `float('inf')` to bypass the `capacity <= 0` check. Since `len(cache) > float('nan')` is always false, the cache would grow indefinitely, leading to a Denial of Service (DoS) through memory exhaustion.
+**Learning:** Python's type hints are not enforced at runtime, and special floating-point values like `NaN` can have surprising comparison behaviors (e.g., `NaN > X` is always False). Relying solely on comparison operators for input validation on critical resource-limiting parameters is insufficient.
+**Prevention:** Use explicit `isinstance()` checks combined with value range validation for critical configuration parameters to ensure they are of the expected type and within safe bounds.
